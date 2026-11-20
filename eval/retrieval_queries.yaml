@@ -1,0 +1,10 @@
+# Day 4: 30 hand-written retrieval queries.
+# Each lists the record IDs a correct answer needs. Write them from the incident stories,
+# not with the generator, so the eval isn't circular.
+
+- id: r001
+  persona: payments-engineer
+  query: "connection pool exhaustion after the payment-service deploy"
+  expected_ids:
+    - "incident://INC-1042"
+    - "jira://ENG-18342"

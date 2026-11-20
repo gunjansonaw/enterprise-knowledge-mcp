@@ -1,0 +1,12 @@
+# Day 7: 40 answer-eval questions written by hand from the incident stories.
+# Categories: permission-dependent, multi-hop, lookup, cross-source, time-based, no-answer, ambiguous.
+# 8 questions must have no answer in the data (expect: decline).
+
+- id: q001
+  persona: payments-engineer
+  category: multi-hop
+  question: "Why did payment-service fail yesterday, who owns it, which deployment caused it, and how was it fixed?"
+  expect: answer
+  must_cite:
+    - "incident://INC-1042"
+    - "jira://ENG-18342"
