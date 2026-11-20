@@ -1,11 +1,11 @@
 # ADR-0001: One modular app instead of microservices
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-21
 
 ## Context
 
-TODO: one developer, one database, synthetic data. What would separate services buy here, and what would they cost?
+One developer builds Clearance in ten days, on synthetic data, against one Postgres database. The original spec split it into eight services behind an API gateway, with Kafka between them. Nothing here has separate teams, separate scaling needs or load that would justify that.
 
 ## Decision
 
@@ -13,8 +13,10 @@ One FastAPI app split into modules (identity, knowledge, search, tools, agent, e
 
 ## Alternatives considered
 
-TODO: the original spec's eight services behind an API gateway.
+Eight services behind a gateway. That buys independent deploys and scaling, but each service adds a deploy, configuration, network failure modes and service-to-service auth. None of those solve a problem this project has.
 
 ## Consequences
 
-TODO: what gets easier, what gets harder, and which module you would split out first, and why.
+- Easier: one deploy, in-process calls, one test run, and transactions across modules.
+- Harder: modules can quietly reach into each other. The agent talks to data only over MCP, and `search` and `knowledge` never import from `agent`.
+- First split: the MCP server already runs on its own, because it is the security boundary. Ingestion would be next, once live updates arrive.

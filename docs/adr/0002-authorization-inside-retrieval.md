@@ -1,11 +1,14 @@
 # ADR-0002: Authorization inside retrieval, not after it
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-21
 
 ## Context
 
-TODO: why filtering after retrieval or ranking is not a security boundary, and what it does to recall when the top results are records the caller can't see.
+Filtering after retrieval or ranking causes two problems:
+
+- **Security.** Restricted text has already been fetched and ranked. A bug or an injected instruction anywhere downstream can expose it.
+- **Recall.** When the top results are mostly records the caller can't see, filtering leaves a near-empty list and a worse answer.
 
 ## Decision
 
@@ -13,8 +16,11 @@ TODO: why filtering after retrieval or ranking is not a security boundary, and w
 
 ## Alternatives considered
 
-TODO: filtering the top-k after ranking; telling the model not to reveal restricted content.
+- Filter the top results after ranking: simpler, but it has both problems above.
+- Tell the model not to reveal restricted content: a prompt is not a security boundary, and prompt injection defeats it.
 
 ## Consequences
 
-TODO: exact vector search versus HNSW (pgvector's iterative index scans for filtered queries), and how the invariant test proves the rule.
+- The rule must be one reusable SQL expression (`src/clearance/search/access.py`).
+- Vector search does an exact scan at this data size. If an HNSW index is added later, filtered queries can return fewer than k rows; pgvector 0.8's iterative index scans address that.
+- An invariant test checks every persona against every query, and every result must pass `can_read`. It needs no LLM, so it runs on every push.

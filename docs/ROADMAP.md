@@ -4,10 +4,10 @@ Tick each box as it lands, and pass the day's gate before moving on. The plan as
 
 ## Day 1 — Design and skeleton
 
-- [ ] One-page threat model: 5 attacks and the control for each ([threat-model.md](threat-model.md)).
-- [ ] Permission model, with `can_read(user, record)` written as a SQL predicate ([permission-model.md](permission-model.md)).
-- [ ] Data model and contracts for the 6 MCP tools ([tool-contracts.md](tool-contracts.md)).
-- [ ] Three ADRs: modular monolith, authorization inside retrieval, owning the agent loop ([adr/](adr/)).
+- [x] One-page threat model: 5 attacks and the control for each ([threat-model.md](threat-model.md)).
+- [ ] Permission model, with `can_read(user, record)` written as a SQL predicate ([permission-model.md](permission-model.md)). The rule and test matrix are written; the SQL is still to do.
+- [x] Data model ([data-model.md](data-model.md)) and contracts for the 6 MCP tools ([tool-contracts.md](tool-contracts.md)).
+- [x] ADRs: modular monolith, authorization inside retrieval, owning the agent loop, saying nothing about hidden records ([adr/](adr/)).
 - [x] Repo skeleton: FastAPI, SQLAlchemy, Alembic, pytest, and Podman Compose with Postgres and pgvector.
 - [ ] GitHub Actions running ruff and pytest on every push (the workflow is in place; tick this when the first run is green).
 
