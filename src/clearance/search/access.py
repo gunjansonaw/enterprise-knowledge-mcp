@@ -6,6 +6,7 @@ see docs/adr/0002-authorization-inside-retrieval.md.
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import ColumnElement
 
@@ -19,6 +20,10 @@ class Caller:
     groups: frozenset[str]
 
 
-def can_read(caller: Caller) -> ColumnElement[bool]:
-    """Return a WHERE clause that keeps only the records this caller may read."""
+def can_read(caller: Caller, model: type[Any]) -> ColumnElement[bool]:
+    """Return a WHERE clause that keeps only the rows of `model` this caller may read.
+
+    `model` is any retrievable model: it has `id`, `visibility`, `owner_team_id` and a
+    `RECORD_TYPE` class attribute matching `access_grants.record_type`.
+    """
     raise NotImplementedError("Days 1-2: access rule not implemented yet")

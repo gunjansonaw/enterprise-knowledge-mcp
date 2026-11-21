@@ -1,6 +1,6 @@
 # 10-day roadmap
 
-Tick each box as it lands, and pass the day's gate before moving on. The plan assumes 8–10 focused hours a day; at 4 hours a day, keep the same order and take 20 days.
+Tick each box as it lands, and pass the day's gate before moving on. Every day is broken into one-PR tasks, with owners and acceptance criteria, in [BACKLOG.md](BACKLOG.md). The plan assumes 8–10 focused hours a day; at 4 hours a day, keep the same order and take 20 days.
 
 ## Day 1 — Design and skeleton
 
