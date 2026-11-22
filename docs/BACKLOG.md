@@ -75,8 +75,8 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Indexes on `(visibility, owner_team_id)` for every retrievable table and on `(record_type, record_id)` for `access_grants`.
   - One Alembic migration, `0002_core_schema`, after `0001_enable_pgvector`.
 - **Done when:**
-  - [ ] `alembic upgrade head` and `alembic downgrade 0001` both work on an empty database.
-  - [ ] A test creates one row in every table and reads it back.
+  - [x] `alembic upgrade head` and `alembic downgrade 0001` both work on an empty database.
+  - [x] A test creates one row in every table and reads it back.
 
 ### T203 · Deterministic NovaTech generator
 
