@@ -1,4 +1,4 @@
-"""MCP server (Day 5).
+"""MCP server (Weeks 8-9).
 
 Every tool takes identity from the bearer token on the connection, never from its
 arguments; applies `can_read` inside its SQL; gives a restricted record and a missing

@@ -1,4 +1,4 @@
-"""Data model (designed on Day 1, built on Day 2).
+"""Data model (designed in Week 0, built in Week 1).
 
 Tables to add: Employee, Team, Service, ServiceDependency, Document, Chunk, JiraTicket,
 SlackMessage, Incident, Deployment, AccessRule, AuditEvent.

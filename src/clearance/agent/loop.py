@@ -1,4 +1,4 @@
-"""Claude tool-use loop. TODO (Day 6).
+"""Claude tool-use loop. TODO (Week 11).
 
 - Runs here, not in the Claude API's MCP connector, so the user's token goes with every
   tool call (docs/adr/0003-own-the-agent-loop.md).
@@ -12,4 +12,4 @@ from clearance.search.access import Caller
 
 async def investigate(question: str, caller: Caller, token: str) -> dict:
     """Answer one question; return the report, its citations and the tool trace."""
-    raise NotImplementedError("Day 6: agent loop not implemented yet")
+    raise NotImplementedError("Week 11: agent loop not implemented yet")
