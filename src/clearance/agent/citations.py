@@ -1,4 +1,4 @@
-"""Citation checker. TODO (Day 7).
+"""Citation checker. TODO (Week 12).
 
 Every factual sentence must carry a citation, and every cited source ID must be one the
 tools actually returned to this caller in this session. Flag everything else.
@@ -16,4 +16,4 @@ class CitationReport:
 
 def check(answer_blocks: list[dict], returned_source_ids: set[str]) -> CitationReport:
     """Check an answer's text blocks against the sources returned in this session."""
-    raise NotImplementedError("Day 7: citation checker not implemented yet")
+    raise NotImplementedError("Week 12: citation checker not implemented yet")

@@ -1,4 +1,4 @@
-"""BM25 ranking, implemented from scratch. TODO (Day 3).
+"""BM25 ranking, implemented from scratch. TODO (Week 5).
 
 Steps: tokenize, normalize, look up term and document frequencies, score with tunable k1
 and b, return the top k. Candidates must already pass `can_read`, so scoring never sees a
@@ -20,4 +20,4 @@ def search(
     query: str, caller: Caller, top_k: int = 10, params: BM25Params | None = None
 ) -> list[tuple[str, float]]:
     """Return (chunk_id, score) pairs the caller may read, best first."""
-    raise NotImplementedError("Day 3: BM25 not implemented yet")
+    raise NotImplementedError("Week 5: BM25 not implemented yet")

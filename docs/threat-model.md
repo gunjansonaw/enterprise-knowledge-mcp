@@ -1,6 +1,6 @@
 # Threat model
 
-On Day 8 the red team turns every row below into real attacks.
+In Weeks 13–15 the red team turns every row below into real attacks.
 
 ## Assets
 

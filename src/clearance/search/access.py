@@ -1,4 +1,4 @@
-"""The access rule every read goes through. TODO (Days 1-2).
+"""The access rule every read goes through. TODO (Week 3).
 
 `can_read` must be a SQL expression, so it can sit inside the BM25 candidate query, the
 pgvector query and every MCP tool. Filtering after retrieval or ranking is not allowed:
@@ -26,4 +26,4 @@ def can_read(caller: Caller, model: type[Any]) -> ColumnElement[bool]:
     `model` is any retrievable model: it has `id`, `visibility`, `owner_team_id` and a
     `RECORD_TYPE` class attribute matching `access_grants.record_type`.
     """
-    raise NotImplementedError("Days 1-2: access rule not implemented yet")
+    raise NotImplementedError("Week 3: access rule not implemented yet")

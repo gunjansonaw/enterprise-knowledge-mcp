@@ -1,1 +1,1 @@
-"""Retrieval eval (Day 4), answer eval and red team (Day 8). Results go to eval/results/."""
+"""Retrieval eval (Week 7), answer eval and red team (Week 14). Results go to eval/results/."""

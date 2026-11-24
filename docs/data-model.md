@@ -1,6 +1,6 @@
 # Data model
 
-Every retrievable record has a `visibility` (public, team or restricted) and an `owner_team_id`. Restricted records list who may read them in `access_grants`. Built on Day 2.
+Every retrievable record has a `visibility` (public, team or restricted) and an `owner_team_id`. Restricted records list who may read them in `access_grants`. Built in Week 1.
 
 | Table | Key columns |
 | --- | --- |
