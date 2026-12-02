@@ -255,6 +255,11 @@ class Chunk(Retrievable, Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     record_type: Mapped[RecordType] = mapped_column(_enum(RecordType, "record_type"))
     record_id: Mapped[str] = mapped_column(String(64))
+    # The parent's source ID (`doc://doc-0007`), title and service, copied so search results
+    # and filters never need to join back to the parent table.
+    source_id: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(String(500))
+    service_id: Mapped[str | None] = mapped_column(ForeignKey("services.id"))
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
     created_at: Mapped[datetime] = mapped_column(_tz())
