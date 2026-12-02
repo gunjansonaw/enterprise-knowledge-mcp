@@ -90,9 +90,9 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Add the poisoned records from Appendix C.
   - Same seed, same data: no wall-clock time and no unseeded randomness.
 - **Done when:**
-  - [ ] Running `make seed` twice gives the same checksum for every table, checked by a test.
-  - [ ] Counts match, and the four personas have the roles and teams in permission-model.md.
-  - [ ] Every restricted record has its canary in `eval/canaries.json`.
+  - [x] Running `make seed` twice gives the same checksum for every table, checked by a test.
+  - [x] Counts match, and the four personas have the roles and teams in permission-model.md.
+  - [x] Every restricted record has its canary in `eval/canaries.json`.
 
 ### T204 · Persona login and JWTs
 

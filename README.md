@@ -40,6 +40,7 @@ cp .env.example .env
 make install    # Python deps, editable install
 make up         # Postgres + pgvector in Podman
 make migrate    # Alembic migrations
+make seed       # NovaTech synthetic data (seed 42)
 make api        # http://localhost:8000/healthz
 make test
 ```
