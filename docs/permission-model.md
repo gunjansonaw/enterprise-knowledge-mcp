@@ -29,7 +29,7 @@ A caller can read a record when any one of these holds:
 
 Nothing else grants access. A record the caller can't read is treated exactly like a record that doesn't exist ([ADR-0004](adr/0004-say-nothing-about-hidden-records.md)).
 
-As SQL: TODO, in `src/clearance/search/access.py` (Day 2). It has to be one WHERE clause so it can sit inside the BM25 query, the vector query and every tool.
+As SQL: TODO, in `src/clearance/search/access.py` (G201, in M2). It has to be one WHERE clause so it can sit inside the BM25 query, the vector query and every tool.
 
 ## Personas
 
@@ -44,7 +44,7 @@ The contractor sits on the payments team on purpose. Same team as the payments e
 
 ## Test matrix
 
-Each cell becomes a test on Day 2. "Yes" means the record comes back; "no" means the caller gets the neutral not-found reply.
+Each cell becomes a test in T205 (M2). "Yes" means the record comes back; "no" means the caller gets the neutral not-found reply.
 
 | Record | payments-engineer | platform-engineer | eng-manager | contractor |
 | --- | --- | --- | --- | --- |
