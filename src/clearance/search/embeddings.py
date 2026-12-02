@@ -149,3 +149,42 @@ def _detail(response: httpx.Response) -> str:
     except ValueError:
         detail = response.text
     return detail[:200] or response.reason_phrase
+
+
+class LocalEmbedder(Embedder):
+    """Voyage's open-weight `voyage-4-nano` (Apache-2.0), run on this machine.
+
+    Needs the optional extra: `pip install -e ".[local]"`. The model downloads from Hugging
+    Face on first use. Its repository ships custom model code, which `trust_remote_code` runs.
+    Nothing is imported or loaded until the first text is embedded.
+    """
+
+    name = "local"
+    model_id = "voyageai/voyage-4-nano"
+    batch_size = 32
+
+    def __init__(self) -> None:
+        self._model = None
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        vectors = self._load().encode_document(
+            list(texts), batch_size=self.batch_size, normalize_embeddings=True
+        )
+        return [[float(x) for x in vector] for vector in vectors]
+
+    def embed_query(self, text: str) -> list[float]:
+        vector = self._load().encode_query([text], normalize_embeddings=True)[0]
+        return [float(x) for x in vector]
+
+    def _load(self):
+        if self._model is None:
+            try:
+                from sentence_transformers import SentenceTransformer
+            except ImportError as exc:
+                raise EmbeddingError('EMBEDDER=local needs: pip install -e ".[local]"') from exc
+            self._model = SentenceTransformer(
+                self.model_id, trust_remote_code=True, truncate_dim=EMBEDDING_DIM
+            )
+        return self._model

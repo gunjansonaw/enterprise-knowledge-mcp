@@ -19,6 +19,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# EMBEDDER=local: runs voyage-4-nano on this machine. Pulls in PyTorch.
+local = [
+    "sentence-transformers>=5.0",
+    "transformers>=4.56",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",

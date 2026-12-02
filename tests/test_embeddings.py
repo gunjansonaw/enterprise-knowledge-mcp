@@ -3,6 +3,8 @@ mock transport, so no test touches the network."""
 
 import json
 import math
+import sys
+import types
 
 import httpx
 import pytest
@@ -12,6 +14,7 @@ from clearance.search.embeddings import (
     VOYAGE_URL,
     EmbeddingError,
     FakeEmbedder,
+    LocalEmbedder,
     VoyageEmbedder,
 )
 
@@ -160,3 +163,43 @@ def test_voyage_rejects_vectors_of_the_wrong_width():
 def test_voyage_needs_a_key():
     with pytest.raises(ValueError, match="VOYAGE_API_KEY"):
         VoyageEmbedder(None)
+
+
+# --- LocalEmbedder, with sentence-transformers stubbed out -------------------------------------
+
+
+class StubSentenceTransformer:
+    loaded: list[dict] = []
+
+    def __init__(self, model_id, **kwargs):
+        StubSentenceTransformer.loaded.append({"model_id": model_id, **kwargs})
+
+    def encode_document(self, texts, **kwargs):
+        return [[0.5] * EMBEDDING_DIM for _ in texts]
+
+    def encode_query(self, texts, **kwargs):
+        return [[0.25] * EMBEDDING_DIM for _ in texts]
+
+
+def test_local_loads_voyage_4_nano_once_and_only_when_used(monkeypatch):
+    StubSentenceTransformer.loaded = []
+    stub = types.SimpleNamespace(SentenceTransformer=StubSentenceTransformer)
+    monkeypatch.setitem(sys.modules, "sentence_transformers", stub)
+
+    embedder = LocalEmbedder()
+    assert StubSentenceTransformer.loaded == []  # nothing loads at construction
+    assert embedder.embed_documents(["a", "b"]) == [[0.5] * EMBEDDING_DIM] * 2
+    assert embedder.embed_query("q") == [0.25] * EMBEDDING_DIM
+    assert StubSentenceTransformer.loaded == [
+        {
+            "model_id": "voyageai/voyage-4-nano",
+            "trust_remote_code": True,
+            "truncate_dim": EMBEDDING_DIM,
+        }
+    ]
+
+
+def test_local_explains_the_missing_extra(monkeypatch):
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    with pytest.raises(EmbeddingError, match=r"\[local\]"):
+        LocalEmbedder().embed_query("x")
