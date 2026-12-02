@@ -1,5 +1,6 @@
 """Settings, read from the environment or a .env file."""
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Width of chunks.embedding (voyage-4-lite / voyage-4-nano). Fixed in the schema: changing it
@@ -11,7 +12,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql+psycopg://clearance:clearance@localhost:5432/clearance"
-    jwt_secret: str = "dev-only-change-me"
+    # HS256 needs at least 32 bytes of key (RFC 7518, section 3.2).
+    jwt_secret: str = Field(default="dev-only-change-me-32-bytes-or-more", min_length=32)
     anthropic_api_key: str | None = None
     voyage_api_key: str | None = None
     claude_model: str = "claude-haiku-5-5"
