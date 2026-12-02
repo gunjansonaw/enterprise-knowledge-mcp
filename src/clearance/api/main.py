@@ -1,4 +1,4 @@
-"""FastAPI app: health, readiness and request IDs. Feature routes arrive day by day."""
+"""FastAPI app: health, readiness, request IDs and the feature routers."""
 
 import uuid
 
@@ -7,8 +7,10 @@ from fastapi.responses import JSONResponse
 
 from clearance import __version__
 from clearance.db import ping
+from clearance.identity.routes import router as auth_router
 
 app = FastAPI(title="Clearance", version=__version__)
+app.include_router(auth_router)
 
 
 @app.middleware("http")

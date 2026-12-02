@@ -47,6 +47,14 @@ make test
 
 Using Docker instead of Podman: `make up COMPOSE="docker compose"`.
 
+Log in as one of the seeded personas (`payments-engineer`, `platform-engineer`, `eng-manager`, `contractor`) to get a bearer token:
+
+```bash
+curl -s localhost:8000/auth/login -H 'content-type: application/json' -d '{"username": "payments-engineer"}'
+```
+
+This is a development login with no password: any seeded username gets a token. Never expose it beyond localhost.
+
 ## Repository layout
 
 ```

@@ -1,5 +1,10 @@
-"""Login and JWTs for the seeded personas (Day 2).
+"""Login and JWTs for the seeded personas.
 
-Tokens carry user ID, roles and groups. Every other module reads identity from a verified
-token, never from request bodies or tool arguments.
+Tokens carry the username, role and team. Every other module reads identity from a verified
+token through `get_caller`, never from request bodies or tool arguments.
 """
+
+from clearance.identity.deps import get_caller
+from clearance.identity.tokens import Claims, InvalidToken, issue_token, verify_token
+
+__all__ = ["Claims", "InvalidToken", "get_caller", "issue_token", "verify_token"]

@@ -103,7 +103,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - `GET /auth/me` returns the caller.
   - A FastAPI dependency, `get_caller()`, builds a `Caller` from a verified token.
 - **Done when:**
-  - [ ] Tests: each persona can log in, and unknown users, tampered tokens and expired tokens all get 401.
+  - [x] Tests: each persona can log in, and unknown users, tampered tokens and expired tokens all get 401.
 
 ### T205 · Permission matrix tests
 

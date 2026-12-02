@@ -1,7 +1,9 @@
 """Database engine, sessions and the declarative base."""
 
+from collections.abc import Iterator
+
 from sqlalchemy import MetaData, create_engine, text
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from clearance.config import settings
 
@@ -23,6 +25,12 @@ class Base(DeclarativeBase):
     """Base class for every table."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+def get_session() -> Iterator[Session]:
+    """FastAPI dependency: one session per request, closed afterwards."""
+    with SessionLocal() as session:
+        yield session
 
 
 def ping() -> None:
