@@ -2,7 +2,7 @@
 
 An incident-investigation agent on the Claude API that only sees what the asking engineer is allowed to see, and proves it with an attack suite that runs in CI.
 
-> **Status: in development.** Design is done; the build runs milestone by milestone (M2–M10). Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md); nothing below counts as working until its box is ticked there.
+> **Status: in development.** Design, data, login and the access rule are done (M1–M2); search is next (M3). Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md); nothing below counts as working until its box is ticked there.
 
 ## The question it answers
 

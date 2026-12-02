@@ -51,23 +51,23 @@ About 22 working days from 2 December 2026. Code is not the bottleneck: reviews 
 
 T201 and T202 are written and committed, but only on local branches.
 
-- [ ] Gunjan: start Docker Desktop. Podman isn't installed, so use `make up COMPOSE="docker compose"`.
-- [ ] Claude: add `incidents.timeline` to T202's model and migration; `get_incident` promises a timeline.
-- [ ] Claude: run the database tests locally with none skipped, then push T201 and T202 and open their PRs against `main`.
-- [ ] Claude: drop the leftover `t202-wip` stash, an older copy of what T202 already holds.
+- [x] Gunjan: start Docker Desktop. Podman isn't installed, so use `make up COMPOSE="docker compose"`.
+- [x] Claude: add `incidents.timeline` to T202's model and migration; `get_incident` promises a timeline.
+- [x] Claude: run the database tests locally with none skipped, then push T201 and T202 and open their PRs against `main`.
+- [x] Claude: drop the leftover `t202-wip` stash, an older copy of what T202 already holds.
 - [ ] Gunjan: close PR #1 (the hand-built plan this one replaces) and set the GitHub default branch to `main`.
-- [ ] Gunjan: review and merge T201, then T202.
+- [x] Gunjan: review and merge T201, then T202.
 
 **Gate:** T201 and T202 are on `main`, and CI runs the database tests instead of skipping them.
 
 ## M2 — Data and logins (~3 days)
 
-- [ ] T203, part 1: generator skeleton, plus teams, employees, services and dependencies from Appendix A.
-- [ ] T203, part 2: the incident stories and permission-matrix records from Appendix B, background docs, Jira tickets, Slack messages and deployments, the visibility mix, canaries in `eval/canaries.json`, and the poisoned records from Appendix C.
-- [ ] G201: `can_read(caller, model)` as one SQL WHERE clause.
-- [ ] T204: HS256 JWTs, `POST /auth/login`, `GET /auth/me` and the `get_caller()` dependency.
-- [ ] T205: the 24-case permission matrix.
-- [ ] Referential-integrity tests on the seeded data.
+- [x] T203, part 1: generator skeleton, plus teams, employees, services and dependencies from Appendix A.
+- [x] T203, part 2: the incident stories and permission-matrix records from Appendix B, background docs, Jira tickets, Slack messages and deployments, the visibility mix, canaries in `eval/canaries.json`, and the poisoned records from Appendix C.
+- [x] G201: `can_read(caller, model)` as one SQL WHERE clause.
+- [x] T204: HS256 JWTs, `POST /auth/login`, `GET /auth/me` and the `get_caller()` dependency.
+- [x] T205: the 24-case permission matrix.
+- [x] Referential-integrity tests on the seeded data.
 - [ ] Gunjan: review G201 line by line against permission-model.md. Every other guarantee rests on it.
 
 **Gate:** `make seed` twice gives the same checksum for every table, and all 24 matrix cases pass in CI.
