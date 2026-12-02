@@ -2,6 +2,10 @@
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Width of chunks.embedding (voyage-4-lite / voyage-4-nano). Fixed in the schema: changing it
+# needs a migration, so it is a constant rather than an environment setting.
+EMBEDDING_DIM = 1024
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

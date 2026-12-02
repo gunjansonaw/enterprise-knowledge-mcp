@@ -1,5 +1,8 @@
 """Shared fixtures. Database tests get a fresh, migrated `clearance_test` database."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -12,35 +15,51 @@ from clearance.config import settings
 TEST_DB_NAME = "clearance_test"
 
 
-def _admin_engine():
-    url = make_url(settings.database_url).set(database="postgres")
-    return create_engine(url, isolation_level="AUTOCOMMIT")
+@contextmanager
+def fresh_database(name: str) -> Iterator[str]:
+    """Create an empty database called `name`, yield its URL, and drop it afterwards.
 
-
-@pytest.fixture(scope="session")
-def test_database_url():
-    """Create a fresh clearance_test database, migrate it, and drop it afterwards."""
-    admin = _admin_engine()
+    Skips the test when no Postgres server is reachable.
+    """
+    admin_url = make_url(settings.database_url).set(database="postgres")
+    # Without a timeout, a connect to a closed port can hang for minutes on Windows.
+    admin = create_engine(
+        admin_url, isolation_level="AUTOCOMMIT", connect_args={"connect_timeout": 3}
+    )
     try:
         with admin.connect() as conn:
-            conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}" WITH (FORCE)'))
-            conn.execute(text(f'CREATE DATABASE "{TEST_DB_NAME}"'))
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+            conn.execute(text(f'CREATE DATABASE "{name}"'))
     except Exception as exc:  # no server, wrong credentials, etc.
         admin.dispose()
         pytest.skip(f"database not reachable ({type(exc).__name__}); run `make up` first")
-
-    url = make_url(settings.database_url).set(database=TEST_DB_NAME)
-    original = settings.database_url
-    # migrations/env.py reads settings.database_url at run time
-    settings.database_url = url.render_as_string(hide_password=False)
     try:
-        command.upgrade(Config("alembic.ini"), "head")
-        yield settings.database_url
+        yield (
+            make_url(settings.database_url).set(database=name).render_as_string(hide_password=False)
+        )
+    finally:
+        with admin.connect() as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+        admin.dispose()
+
+
+@contextmanager
+def pointed_at(url: str) -> Iterator[Config]:
+    """Point settings (and so migrations/env.py) at `url`; yield an Alembic config."""
+    original = settings.database_url
+    settings.database_url = url
+    try:
+        yield Config("alembic.ini")
     finally:
         settings.database_url = original
-        with admin.connect() as conn:
-            conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}" WITH (FORCE)'))
-        admin.dispose()
+
+
+@pytest.fixture(scope="session")
+def test_database_url() -> Iterator[str]:
+    """A clearance_test database migrated to head, shared by the whole session."""
+    with fresh_database(TEST_DB_NAME) as url, pointed_at(url) as alembic_cfg:
+        command.upgrade(alembic_cfg, "head")
+        yield url
 
 
 @pytest.fixture(scope="session")
@@ -62,3 +81,10 @@ def db(db_engine):
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def empty_database() -> Iterator[tuple[str, Config]]:
+    """A throwaway, unmigrated database and an Alembic config pointed at it."""
+    with fresh_database("clearance_scratch_test") as url, pointed_at(url) as alembic_cfg:
+        yield url, alembic_cfg
