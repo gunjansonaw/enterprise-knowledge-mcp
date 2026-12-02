@@ -7,11 +7,19 @@ each), so the interface has a method for each. Every embedder returns unit-lengt
 
 import hashlib
 import math
+import random
 import re
+import time
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+
+import httpx
 
 from clearance.config import EMBEDDING_DIM
+
+
+class EmbeddingError(RuntimeError):
+    """An embedding provider failed or returned something unusable."""
 
 
 class Embedder(ABC):
@@ -58,3 +66,86 @@ class FakeEmbedder(Embedder):
         if norm == 0:  # every word cancelled out; any fixed unit vector will do
             vector[0], norm = 1.0, 1.0
         return [x / norm for x in vector]
+
+
+VOYAGE_URL = "https://api.voyageai.com/v1/embeddings"
+_RETRYABLE = {429, 500, 502, 503, 504}
+
+
+class VoyageEmbedder(Embedder):
+    """Voyage's hosted `voyage-4-lite`, over plain HTTP.
+
+    Batches stay well under Voyage's limits (1,000 inputs and 1M tokens a request). Rate
+    limits (429) and server errors are retried with exponential backoff and jitter; any other
+    error fails at once. The API key goes only in the Authorization header, never in an error.
+    """
+
+    name = "voyage"
+    model = "voyage-4-lite"
+
+    def __init__(
+        self,
+        api_key: str | None,
+        *,
+        client: httpx.Client | None = None,
+        max_attempts: int = 5,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if not api_key:
+            raise ValueError("EMBEDDER=voyage needs VOYAGE_API_KEY in .env")
+        self._headers = {"Authorization": f"Bearer {api_key}"}
+        self._client = client or httpx.Client(timeout=60.0)
+        self._max_attempts = max_attempts
+        self._sleep = sleep
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), self.batch_size):
+            vectors.extend(self._embed(list(texts[start : start + self.batch_size]), "document"))
+        return vectors
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed([text], "query")[0]
+
+    def _embed(self, texts: list[str], input_type: str) -> list[list[float]]:
+        payload = {
+            "input": texts,
+            "model": self.model,
+            "input_type": input_type,
+            "output_dimension": EMBEDDING_DIM,
+            "output_dtype": "float",
+        }
+        problem = ""
+        for attempt in range(1, self._max_attempts + 1):
+            try:
+                response = self._client.post(VOYAGE_URL, json=payload, headers=self._headers)
+            except httpx.TransportError as exc:
+                problem = f"network error ({type(exc).__name__})"
+            else:
+                if response.status_code == 200:
+                    return self._vectors(response, len(texts))
+                problem = f"HTTP {response.status_code}: {_detail(response)}"
+                if response.status_code not in _RETRYABLE:
+                    raise EmbeddingError(f"Voyage rejected the request, {problem}")
+            if attempt < self._max_attempts:
+                self._sleep(min(60.0, 2.0**attempt) * random.uniform(0.5, 1.0))
+        raise EmbeddingError(f"Voyage failed {self._max_attempts} times, last {problem}")
+
+    @staticmethod
+    def _vectors(response: httpx.Response, expected: int) -> list[list[float]]:
+        data = sorted(response.json()["data"], key=lambda item: item["index"])
+        vectors = [item["embedding"] for item in data]
+        if len(vectors) != expected or any(len(v) != EMBEDDING_DIM for v in vectors):
+            raise EmbeddingError(
+                f"Voyage returned {len(vectors)} vectors for {expected} texts, "
+                f"or vectors not {EMBEDDING_DIM} wide"
+            )
+        return vectors
+
+
+def _detail(response: httpx.Response) -> str:
+    try:
+        detail = str(response.json().get("detail", ""))
+    except ValueError:
+        detail = response.text
+    return detail[:200] or response.reason_phrase
