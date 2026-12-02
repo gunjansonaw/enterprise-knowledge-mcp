@@ -163,6 +163,7 @@ def _add_one_of_everything(db):
                 status="resolved",
                 service_id="payment-service",
                 root_cause="Pool size lowered in v2.8.1",
+                timeline=[{"at": "2026-11-14T09:20:00Z", "event": "Checkout errors spike"}],
                 caused_by_deployment_id="dep-0031",
                 started_at=T0,
                 resolved_at=T0,
@@ -209,7 +210,9 @@ def test_one_row_in_every_table_reads_back(db):
     assert db.get(Document, "doc-0007").body.startswith("Pool size")
     assert db.get(JiraTicket, "ENG-18342").status == "Done"
     assert db.get(SlackMessage, "slack-00042").channel == "payments-oncall"
-    assert db.get(Incident, "INC-1042").caused_by_deployment_id == "dep-0031"
+    incident = db.get(Incident, "INC-1042")
+    assert incident.caused_by_deployment_id == "dep-0031"
+    assert incident.timeline[0]["event"] == "Checkout errors spike"
 
     chunk = db.get(Chunk, "doc-0007#0")
     assert chunk.record_type is RecordType.DOC

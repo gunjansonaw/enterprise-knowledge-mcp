@@ -21,7 +21,9 @@ from sqlalchemy import (
     String,
     Text,
     func,
+    text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
 from clearance.config import EMBEDDING_DIM
@@ -234,6 +236,10 @@ class Incident(Retrievable, Base):
     status: Mapped[str] = mapped_column(String(32))
     service_id: Mapped[str] = mapped_column(ForeignKey("services.id"))
     root_cause: Mapped[str | None] = mapped_column(Text)
+    # Ordered events, each {"at": ISO-8601 time, "event": what happened}.
+    timeline: Mapped[list[dict[str, str]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
     caused_by_deployment_id: Mapped[str | None] = mapped_column(ForeignKey("deployments.id"))
     started_at: Mapped[datetime] = mapped_column(_tz())
     resolved_at: Mapped[datetime | None] = mapped_column(_tz())
