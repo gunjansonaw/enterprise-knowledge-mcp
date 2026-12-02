@@ -8,14 +8,16 @@ import types
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
-from clearance.config import EMBEDDING_DIM
+from clearance.config import EMBEDDING_DIM, Settings, settings
 from clearance.search.embeddings import (
     VOYAGE_URL,
     EmbeddingError,
     FakeEmbedder,
     LocalEmbedder,
     VoyageEmbedder,
+    get_embedder,
 )
 
 
@@ -203,3 +205,29 @@ def test_local_explains_the_missing_extra(monkeypatch):
     monkeypatch.setitem(sys.modules, "sentence_transformers", None)
     with pytest.raises(EmbeddingError, match=r"\[local\]"):
         LocalEmbedder().embed_query("x")
+
+
+# --- Choosing an embedder ----------------------------------------------------------------------
+
+
+def test_get_embedder_picks_by_name(monkeypatch):
+    monkeypatch.setattr(settings, "voyage_api_key", KEY)
+    assert isinstance(get_embedder("fake"), FakeEmbedder)
+    assert isinstance(get_embedder("local"), LocalEmbedder)
+    assert isinstance(get_embedder("voyage"), VoyageEmbedder)
+    with pytest.raises(ValueError, match="unknown embedder"):
+        get_embedder("openai")
+
+
+def test_get_embedder_follows_the_setting(monkeypatch):
+    monkeypatch.setattr(settings, "embedder", "fake")
+    assert isinstance(get_embedder(), FakeEmbedder)
+
+
+def test_the_default_embedder_never_calls_the_network():
+    assert Settings.model_fields["embedder"].default == "fake"
+
+
+def test_an_unknown_embedder_setting_is_rejected():
+    with pytest.raises(ValidationError):
+        Settings(embedder="openai")

@@ -15,7 +15,7 @@ from collections.abc import Callable, Sequence
 
 import httpx
 
-from clearance.config import EMBEDDING_DIM
+from clearance.config import EMBEDDING_DIM, settings
 
 
 class EmbeddingError(RuntimeError):
@@ -188,3 +188,15 @@ class LocalEmbedder(Embedder):
                 self.model_id, trust_remote_code=True, truncate_dim=EMBEDDING_DIM
             )
         return self._model
+
+
+def get_embedder(choice: str | None = None) -> Embedder:
+    """The embedder named by `choice`, or by the EMBEDDER setting."""
+    choice = choice or settings.embedder
+    if choice == "voyage":
+        return VoyageEmbedder(settings.voyage_api_key)
+    if choice == "local":
+        return LocalEmbedder()
+    if choice == "fake":
+        return FakeEmbedder()
+    raise ValueError(f"unknown embedder {choice!r}: use voyage, local or fake")
