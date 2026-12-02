@@ -30,4 +30,4 @@ lint:
 	ruff check .
 
 eval:
-	@echo "Not built yet: see docs/ROADMAP.md, Days 4 and 8."
+	@echo "Not built yet: see docs/ROADMAP.md, M4 and M8."

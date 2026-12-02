@@ -1,6 +1,6 @@
 # MCP tool contracts
 
-Built on Day 5.
+Built in M5.
 
 Rules for every tool: identity comes from the bearer token, never from arguments; every query applies `can_read` inside its SQL; a restricted record and a missing record get the same `not_found` reply; every call writes an audit row. Errors return `{"error": "<code>", "message": "<text>"}` with code `invalid_input`, `not_found` or `timeout`.
 
