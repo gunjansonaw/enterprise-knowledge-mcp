@@ -113,7 +113,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - The six records are listed in Appendix B, story 5.
   - Mark the module `xfail` until G201 lands.
 - **Done when:**
-  - [ ] All 24 cases run in CI, as expected failures until G201.
+  - [x] All 24 cases run in CI, as expected failures until G201.
 
 ### G201 · Write `can_read`
 
