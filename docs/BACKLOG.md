@@ -120,7 +120,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
 - **Owner:** agent, reviewed line by line by Gunjan · **Depends on:** T202
 - Implement `can_read(caller, model) -> ColumnElement[bool]` in `src/clearance/search/access.py`: the rule in permission-model.md as one WHERE clause. The signature is already in the stub, so agents can code against it. Remove the `xfail` from T205.
 - **Done when:**
-  - [ ] All 24 matrix cases pass.
+  - [x] All 24 matrix cases pass.
 
 ## M3 — Search
 

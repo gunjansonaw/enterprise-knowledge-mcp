@@ -43,7 +43,6 @@ def test_the_matrix_has_24_cases():
 
 
 @pytest.mark.db
-@pytest.mark.xfail(raises=NotImplementedError, strict=True, reason="can_read lands in G201")
 @pytest.mark.parametrize(("doc_id", "persona", "expected"), CASES)
 def test_access_matrix(seeded_db, doc_id, persona, expected):
     caller = caller_for(seeded_db, persona)
