@@ -63,7 +63,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Mark database tests with `@pytest.mark.db`, and skip them with a clear message when no database is reachable locally.
 - **Done when:**
   - [ ] CI runs the existing tests plus one database test that finds the `vector` extension, and passes.
-  - [ ] `make up && make test` passes locally.
+  - [x] `make up && make test` passes locally.
 
 ### T202 · Models and core schema migration
 
