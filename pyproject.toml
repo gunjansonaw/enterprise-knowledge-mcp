@@ -33,6 +33,7 @@ packages = ["src/clearance"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["db: needs a reachable Postgres with pgvector"]
 
 [tool.ruff]
 line-length = 100
