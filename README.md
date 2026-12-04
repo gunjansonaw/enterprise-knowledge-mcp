@@ -41,11 +41,20 @@ make install    # Python deps, editable install
 make up         # Postgres + pgvector in Podman
 make migrate    # Alembic migrations
 make seed       # NovaTech synthetic data (seed 42)
+make index      # chunk and embed every record for search
 make api        # http://localhost:8000/healthz
 make test
 ```
 
 Using Docker instead of Podman: `make up COMPOSE="docker compose"`.
+
+`EMBEDDER` in `.env` picks how search embeds text:
+
+- `voyage`: Voyage's hosted `voyage-4-lite`. Needs `VOYAGE_API_KEY`.
+- `local`: the open-weight `voyage-4-nano` on your machine. Needs `pip install -e ".[local]"`, which pulls in PyTorch, and downloads the model on first use.
+- `fake`: hashed words, no key or model. The default, for tests and CI only: search quality is poor.
+
+Run `make index` again after changing `EMBEDDER`; the index and the queries must use the same embedder.
 
 Log in as one of the seeded personas (`payments-engineer`, `platform-engineer`, `eng-manager`, `contractor`) to get a bearer token:
 

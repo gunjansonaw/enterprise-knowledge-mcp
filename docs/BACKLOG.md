@@ -146,8 +146,8 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Choose one with `EMBEDDER=voyage|local|fake`.
   - `make index` chunks and embeds everything, in batches.
 - **Done when:**
-  - [ ] Tests use only `FakeEmbedder`; CI never calls the network.
-  - [ ] `make index` fills the embedding of every chunk.
+  - [x] Tests use only `FakeEmbedder`; CI never calls the network.
+  - [x] `make index` fills the embedding of every chunk.
 
 ### G301 · Write BM25
 
