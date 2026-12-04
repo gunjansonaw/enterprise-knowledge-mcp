@@ -155,7 +155,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
 - Implement `search()` in `src/clearance/search/bm25.py` from scratch: tokenizer, term and document frequency tables (a new migration is fine), tunable k1 and b, and `can_read` inside the candidate query.
 - **Done when:**
   - [x] Unit tests on a tiny corpus with hand-computed scores pass.
-  - [ ] T304's invariant test passes for BM25.
+  - [x] T304's invariant test passes for BM25.
 
 ### T303 · Vector search
 
@@ -172,7 +172,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Check every BM25 and vector result with a plain-Python version of the rule in permission-model.md, written inside the test.
   - Mark the BM25 half `xfail` until G301 lands.
 - **Done when:**
-  - [ ] It runs in CI on every push.
+  - [x] It runs in CI on every push.
 
 ## M4 — Hybrid search and first eval
 

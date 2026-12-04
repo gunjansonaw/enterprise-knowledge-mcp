@@ -74,11 +74,11 @@ T201 and T202 are written and committed, but only on local branches.
 
 ## M3 — Search (~2.5 days)
 
-- [ ] T301: chunks of about 250 words with 40 words of overlap, each tagged with visibility, owning team and source ID.
-- [ ] T302: the `Embedder` interface with Voyage, local and fake implementations, and `make index`. Tests never touch the network.
-- [ ] G301: BM25 from scratch: tokenizer, term and document frequency tables, tunable k1 and b, and `can_read` inside the candidate query. Tested against scores worked out by hand for a three-document corpus.
-- [ ] T303: exact cosine search with `can_read` in the same SQL.
-- [ ] T304: the authorization invariant test across every persona, every retrieval query and 20 probe queries.
+- [x] T301: chunks of about 250 words with 40 words of overlap, each tagged with visibility, owning team and source ID.
+- [x] T302: the `Embedder` interface with Voyage, local and fake implementations, and `make index`. Tests never touch the network.
+- [x] G301: BM25 from scratch: tokenizer, term and document frequency tables, tunable k1 and b, and `can_read` inside the candidate query. Tested against scores worked out by hand for a three-document corpus.
+- [x] T303: exact cosine search with `can_read` in the same SQL.
+- [x] T304: the authorization invariant test across every persona, every retrieval query and 20 probe queries.
 - [ ] Gunjan, in parallel: G401, 30 retrieval queries in `eval/retrieval_queries.yaml`.
 
 **Gate:** the invariant test passes for BM25 and vector search.
