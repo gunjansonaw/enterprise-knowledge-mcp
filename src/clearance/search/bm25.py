@@ -26,6 +26,11 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from sqlalchemy import delete, insert, select
+from sqlalchemy.orm import Session
+
+from clearance.knowledge.models import Chunk, ChunkTerm
+
 MAX_TERM_LENGTH = 128  # chunk_terms.term is VARCHAR(128)
 
 STOPWORDS = frozenset(
@@ -98,3 +103,23 @@ def score(
         term_score = idf * p.tf * (params.k1 + 1) / (p.tf + params.k1 * length_norm)
         scores[p.chunk_id] = scores.get(p.chunk_id, 0.0) + term_score
     return scores
+
+
+def index_terms(session: Session) -> int:
+    """Rebuild every BM25 posting and chunk token count from the chunks' text.
+
+    Returns how many postings were written. The caller commits.
+    """
+    session.execute(delete(ChunkTerm))
+    rows: list[dict[str, object]] = []
+    for chunk in session.scalars(select(Chunk).order_by(Chunk.id)):
+        terms = tokenize(chunk.text)
+        chunk.token_count = len(terms)
+        rows.extend(
+            {"term": term, "chunk_id": chunk.id, "tf": tf}
+            for term, tf in sorted(Counter(terms).items())
+        )
+    session.flush()
+    if rows:
+        session.execute(insert(ChunkTerm), rows)
+    return len(rows)

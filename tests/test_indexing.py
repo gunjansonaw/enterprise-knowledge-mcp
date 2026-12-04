@@ -29,6 +29,8 @@ def test_index_fills_every_embedding_in_batches(seeded_db):
     result = build_index(seeded_db, embedder)
 
     assert (result.chunks, result.embedded) == (SEED_42_CHUNKS, SEED_42_CHUNKS)
+    assert result.postings > 0
+    assert seeded_db.scalar(select(func.count()).where(Chunk.token_count.is_(None))) == 0
     assert embedder.batches == [200, 200, 200, 71]
     empty = seeded_db.scalar(select(func.count()).where(Chunk.embedding.is_(None)))
     assert empty == 0

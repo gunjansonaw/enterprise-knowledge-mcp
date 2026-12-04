@@ -1,4 +1,4 @@
-"""Build the search index: chunk every record and embed every chunk.
+"""Build the search index: chunk every record, then build BM25 postings and embeddings.
 
     python scripts/index.py                 # the embedder EMBEDDER names
     python scripts/index.py --embedder fake
@@ -24,7 +24,10 @@ def main() -> None:
     print(f"Indexing with the {embedder.name} embedder")
     with SessionLocal() as session, session.begin():
         result = build_index(session, embedder, progress=lambda n: print(f"  embedded {n}"))
-    print(f"Indexed {result.chunks} chunks, embedded {result.embedded}")
+    print(
+        f"Indexed {result.chunks} chunks: {result.postings} BM25 postings, "
+        f"{result.embedded} embeddings"
+    )
 
 
 if __name__ == "__main__":

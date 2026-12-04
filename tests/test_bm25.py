@@ -2,10 +2,14 @@
 hand from the formula in bm25.py, so they check the arithmetic, not just the ranking."""
 
 import math
+from collections import Counter
 
 import pytest
+from sqlalchemy import func, select
 
-from clearance.search.bm25 import BM25Params, Posting, score, tokenize
+from clearance.knowledge.models import Chunk, ChunkTerm
+from clearance.search.bm25 import BM25Params, Posting, index_terms, score, tokenize
+from clearance.search.chunking import rebuild_chunks
 
 # --- tokenize ---------------------------------------------------------------------------------
 
@@ -115,3 +119,39 @@ def test_a_term_in_every_chunk_still_scores_above_zero():
 def test_params_are_validated(k1, b):
     with pytest.raises(ValueError):
         BM25Params(k1=k1, b=b)
+
+
+# --- The index, on seed 42 --------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def indexed_db(seeded_db):
+    rebuild_chunks(seeded_db)
+    index_terms(seeded_db)
+    return seeded_db
+
+
+@pytest.mark.db
+def test_postings_match_each_chunks_tokens(indexed_db):
+    for chunk in indexed_db.scalars(select(Chunk).order_by(Chunk.id)):
+        expected = Counter(tokenize(chunk.text))
+        postings = indexed_db.execute(
+            select(ChunkTerm.term, ChunkTerm.tf).where(ChunkTerm.chunk_id == chunk.id)
+        ).all()
+        assert dict(postings) == dict(expected), chunk.id
+        assert chunk.token_count == sum(expected.values()), chunk.id
+
+
+@pytest.mark.db
+def test_reindexing_replaces_postings(indexed_db):
+    before = indexed_db.scalar(select(func.count()).select_from(ChunkTerm))
+    assert index_terms(indexed_db) == before
+    assert indexed_db.scalar(select(func.count()).select_from(ChunkTerm)) == before
+
+
+@pytest.mark.db
+def test_identifiers_are_indexed_whole(indexed_db):
+    owners = set(
+        indexed_db.scalars(select(ChunkTerm.chunk_id).where(ChunkTerm.term == "eng-18342"))
+    )
+    assert "ENG-18342#0" in owners
