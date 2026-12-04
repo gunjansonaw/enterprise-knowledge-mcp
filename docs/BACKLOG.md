@@ -162,7 +162,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
 - **Owner:** agent · **Depends on:** T302, G201 · **Priority:** high
 - **Do:** in `src/clearance/search/vector.py`, `search(query, caller, top_k)` embeds the query and runs an exact cosine search (`ORDER BY embedding <=> :q`) on `chunks`, with `can_read(caller, Chunk)` in the same SQL. No HNSW index yet ([ADR-0002](adr/0002-authorization-inside-retrieval.md)).
 - **Done when:**
-  - [ ] Tests with `FakeEmbedder` pass, and results never include a chunk the caller can't read.
+  - [x] Tests with `FakeEmbedder` pass, and results never include a chunk the caller can't read.
 
 ### T304 · Authorization invariant test
 
