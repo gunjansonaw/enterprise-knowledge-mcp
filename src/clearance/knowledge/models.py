@@ -34,6 +34,7 @@ __all__ = [
     "AuditEvent",
     "Base",
     "Chunk",
+    "ChunkTerm",
     "Decision",
     "Deployment",
     "Document",
@@ -262,7 +263,24 @@ class Chunk(Retrievable, Base):
     service_id: Mapped[str | None] = mapped_column(ForeignKey("services.id"))
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    # How many BM25 terms the chunk's text yields: its length in the BM25 formula.
+    token_count: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(_tz())
+
+
+class ChunkTerm(Base):
+    """A BM25 posting: how often a term occurs in one chunk.
+
+    Not a record: it is only ever read joined to chunks that pass `can_read`. The primary
+    key leads with the term, so looking up a query term is an index scan."""
+
+    __tablename__ = "chunk_terms"
+
+    term: Mapped[str] = mapped_column(String(128), primary_key=True)
+    chunk_id: Mapped[str] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    tf: Mapped[int] = mapped_column(Integer, CheckConstraint("tf > 0", name="tf_positive"))
 
 
 # --- Access and audit -------------------------------------------------------------------

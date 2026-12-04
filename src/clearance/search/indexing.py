@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from clearance.knowledge.models import Chunk
+from clearance.search.bm25 import index_terms
 from clearance.search.chunking import rebuild_chunks
 from clearance.search.embeddings import Embedder
 
@@ -14,6 +15,7 @@ from clearance.search.embeddings import Embedder
 @dataclass(frozen=True)
 class IndexResult:
     chunks: int
+    postings: int
     embedded: int
 
 
@@ -49,6 +51,7 @@ def embed_chunks(
 def build_index(
     session: Session, embedder: Embedder, progress: Callable[[int], None] | None = None
 ) -> IndexResult:
-    """Rebuild every chunk and embed it. The caller commits."""
+    """Rebuild every chunk, its BM25 postings and its embedding. The caller commits."""
     chunks = rebuild_chunks(session)
-    return IndexResult(chunks, embed_chunks(session, embedder, progress=progress))
+    postings = index_terms(session)
+    return IndexResult(chunks, postings, embed_chunks(session, embedder, progress=progress))

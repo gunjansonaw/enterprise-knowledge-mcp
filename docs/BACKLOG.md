@@ -154,7 +154,7 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
 - **Owner:** agent, reviewed line by line by Gunjan · **Depends on:** T301, G201
 - Implement `search()` in `src/clearance/search/bm25.py` from scratch: tokenizer, term and document frequency tables (a new migration is fine), tunable k1 and b, and `can_read` inside the candidate query.
 - **Done when:**
-  - [ ] Unit tests on a tiny corpus with hand-computed scores pass.
+  - [x] Unit tests on a tiny corpus with hand-computed scores pass.
   - [ ] T304's invariant test passes for BM25.
 
 ### T303 · Vector search

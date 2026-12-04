@@ -13,7 +13,8 @@ Every retrievable record has a `visibility` (public, team or restricted) and an 
 | `slack_messages` | id, channel, author_id, text, service_id, owner_team_id, visibility, created_at |
 | `incidents` | id, key, title, severity, status, service_id, root_cause, timeline, caused_by_deployment_id, owner_team_id, visibility, started_at, resolved_at |
 | `deployments` | id, service_id, version, environment, deployed_by_id, status, owner_team_id, visibility, deployed_at |
-| `chunks` | id, record_type, record_id, source_id, title, service_id, text, embedding, owner_team_id, visibility, created_at |
+| `chunks` | id, record_type, record_id, source_id, title, service_id, text, embedding, token_count, owner_team_id, visibility, created_at |
+| `chunk_terms` | term, chunk_id, tf: BM25 postings, rebuilt by `make index` and only read joined to chunks that pass `can_read` |
 | `access_grants` | record_type, record_id, principal_type (user or team), principal_id |
 | `audit_events` | id, at, user_id, tool, args_hash, decision (allowed or denied), returned_ids, latency_ms |
 
