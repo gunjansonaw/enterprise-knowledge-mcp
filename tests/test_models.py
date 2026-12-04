@@ -13,6 +13,7 @@ from clearance.knowledge.models import (
     AccessGrant,
     AuditEvent,
     Chunk,
+    ChunkTerm,
     Decision,
     Deployment,
     Document,
@@ -57,6 +58,7 @@ def test_every_table_is_covered_by_the_round_trip_test():
         "service_dependencies",
         "access_grants",
         "audit_events",
+        "chunk_terms",
     }
     assert covered == set(Base.metadata.tables)
 
@@ -181,6 +183,7 @@ def _add_one_of_everything(db):
                 created_at=T0,
                 **common,
             ),
+            ChunkTerm(term="pool", chunk_id="doc-0007#0", tf=2),
             AccessGrant(
                 record_type=RecordType.DOC,
                 record_id="doc-0007",
@@ -220,6 +223,7 @@ def test_one_row_in_every_table_reads_back(db):
     chunk = db.get(Chunk, "doc-0007#0")
     assert chunk.record_type is RecordType.DOC
     assert len(chunk.embedding) == EMBEDDING_DIM
+    assert db.get(ChunkTerm, ("pool", "doc-0007#0")).tf == 2
 
     grant = db.scalars(select(AccessGrant).where(AccessGrant.record_id == "doc-0007")).one()
     assert grant.principal_type is PrincipalType.TEAM
@@ -238,8 +242,9 @@ def test_one_row_in_every_table_reads_back(db):
         "UPDATE services SET visibility = 'secret'",
         "UPDATE employees SET role = 'ROOT'",
         "INSERT INTO service_dependencies VALUES ('auth-service', 'auth-service')",
+        "UPDATE chunk_terms SET tf = 0",
     ],
-    ids=["unknown-visibility", "unknown-role", "self-dependency"],
+    ids=["unknown-visibility", "unknown-role", "self-dependency", "zero-term-frequency"],
 )
 def test_the_database_rejects_invalid_values(db, statement):
     _add_one_of_everything(db)
