@@ -13,7 +13,7 @@ Every retrievable record has a `visibility` (public, team or restricted) and an 
 | `slack_messages` | id, channel, author_id, text, service_id, owner_team_id, visibility, created_at |
 | `incidents` | id, key, title, severity, status, service_id, root_cause, timeline, caused_by_deployment_id, owner_team_id, visibility, started_at, resolved_at |
 | `deployments` | id, service_id, version, environment, deployed_by_id, status, owner_team_id, visibility, deployed_at |
-| `chunks` | id, record_type, record_id, text, embedding, owner_team_id, visibility, created_at |
+| `chunks` | id, record_type, record_id, source_id, title, service_id, text, embedding, owner_team_id, visibility, created_at |
 | `access_grants` | record_type, record_id, principal_type (user or team), principal_id |
 | `audit_events` | id, at, user_id, tool, args_hash, decision (allowed or denied), returned_ids, latency_ms |
 
@@ -23,6 +23,6 @@ Primary keys are readable text. For `jira_tickets` and `incidents`, `id` holds t
 
 `incidents.timeline` is a JSONB list of `{"at": <ISO-8601 time>, "event": <text>}` in time order; `get_incident` returns it as is.
 
-Chunks copy `visibility` and `owner_team_id` from their parent record, so search can apply `can_read` without joining back to every source table. Restricted chunks still join `access_grants`.
+Chunks copy `visibility` and `owner_team_id` from their parent record, so search can apply `can_read` without joining back to every source table. They also copy its source ID, title and service, so results and filters need no join either. A chunk's ID is `<record id>#<n>`, and its date is the record's (a doc's last update, an incident's start). Restricted chunks still join `access_grants`.
 
 Source IDs use one format everywhere, in tool results, citations and eval files: `doc://<id>`, `jira://ENG-18342`, `slack://<channel>/<id>`, `incident://INC-1042`, `deploy://<id>`, `service://<name>`.

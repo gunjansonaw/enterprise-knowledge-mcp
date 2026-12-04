@@ -132,8 +132,8 @@ The task-level breakdown of [ROADMAP.md](ROADMAP.md). Each task is one pull requ
   - Aim for about 250 words with 40 words of overlap, splitting on paragraph boundaries where possible.
   - Each chunk copies `visibility` and `owner_team_id` from its record and stores its source ID.
 - **Done when:**
-  - [ ] Seed 42 always produces the same chunk count, checked by a test.
-  - [ ] Every chunk has a visibility, an owner team and a source ID.
+  - [x] Seed 42 always produces the same chunk count, checked by a test.
+  - [x] Every chunk has a visibility, an owner team and a source ID.
 
 ### T302 · Embeddings
 

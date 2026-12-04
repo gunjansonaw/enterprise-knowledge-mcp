@@ -90,6 +90,8 @@ def _chunk(chunk_id: str, doc: Document) -> Chunk:
         id=chunk_id,
         record_type=RecordType.DOC,
         record_id=doc.id,
+        source_id=f"doc://{doc.id}",
+        title=doc.title,
         text="chunk text",
         embedding=None,
         created_at=datetime(2026, 11, 15, tzinfo=UTC),
