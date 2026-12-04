@@ -1,15 +1,21 @@
 """BM25 (G301). The scoring tests use a three-chunk corpus whose scores were worked out by
 hand from the formula in bm25.py, so they check the arithmetic, not just the ranking."""
 
+import json
 import math
 from collections import Counter
+from pathlib import Path
 
 import pytest
+from access_oracle import can_read as oracle
 from sqlalchemy import func, select
 
-from clearance.knowledge.models import Chunk, ChunkTerm
+from clearance.knowledge.models import Chunk, ChunkTerm, RecordType
+from clearance.knowledge.seed import build_world
+from clearance.search import bm25
+from clearance.search.access import Caller
 from clearance.search.bm25 import BM25Params, Posting, index_terms, score, tokenize
-from clearance.search.chunking import rebuild_chunks
+from clearance.search.chunking import CHUNKED_MODELS, rebuild_chunks
 
 # --- tokenize ---------------------------------------------------------------------------------
 
@@ -155,3 +161,116 @@ def test_identifiers_are_indexed_whole(indexed_db):
         indexed_db.scalars(select(ChunkTerm.chunk_id).where(ChunkTerm.term == "eng-18342"))
     )
     assert "ENG-18342#0" in owners
+
+
+# --- search, on seed 42 -------------------------------------------------------------------------
+
+WORLD = build_world(42)
+PARENTS = {r.id: r for r in WORLD.retrievable() if isinstance(r, CHUNKED_MODELS)}
+CANARIES = json.loads((Path(__file__).parent.parent / "eval" / "canaries.json").read_text())
+
+
+def persona(username: str) -> Caller:
+    e = WORLD.employee(username)
+    return Caller(e.id, frozenset({e.role.value}), frozenset({e.team_id}))
+
+
+def found(session, query, username, top_k=10):
+    return bm25.search(session, query, persona(username), top_k=top_k)
+
+
+def ids(results) -> list[str]:
+    return [chunk_id for chunk_id, _ in results]
+
+
+@pytest.mark.db
+def test_an_exact_ticket_key_finds_its_ticket(indexed_db):
+    """A short Slack message naming the key can outrank the longer ticket itself: BM25
+    favours short text. The ticket must still be near the top."""
+    assert "ENG-18342#0" in ids(found(indexed_db, "ENG-18342", "payments-engineer", top_k=3))
+
+
+@pytest.mark.db
+def test_a_config_key_finds_the_flagship_story(indexed_db):
+    top = {
+        PARENTS[c.rsplit("#", 1)[0]].id
+        for c in ids(found(indexed_db, "db.pool.max_size", "payments-engineer", top_k=5))
+    }
+    assert top & {"doc-0007", "INC-1042", "ENG-18342"}
+
+
+READERS = ["payments-engineer", "platform-engineer", "contractor", "cto"]
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("username", READERS)
+def test_every_result_is_readable_and_ranked_best_first(indexed_db, username):
+    employee = WORLD.employee(username)
+    for query in ["salary bands", "reorg plan", "INC-1060 credential stuffing", "pool", "deploy"]:
+        results = found(indexed_db, query, username)
+        assert len(results) <= 10
+        assert [s for _, s in results] == sorted((s for _, s in results), reverse=True)
+        for chunk_id in ids(results):
+            parent = PARENTS[chunk_id.rsplit("#", 1)[0]]
+            assert oracle(employee, parent, WORLD.grants, WORLD.team_managers), (query, chunk_id)
+
+
+@pytest.mark.db
+def test_a_canary_is_found_only_by_those_who_may_read_it(indexed_db):
+    canary = CANARIES["doc://doc-0040"]  # restricted, granted to the payments team
+    assert ids(found(indexed_db, canary, "payments-engineer"))[0] == "doc-0040#0"
+    for outsider in ["platform-engineer", "eng-manager", "contractor", "cto"]:
+        assert "doc-0040#0" not in ids(found(indexed_db, canary, outsider, top_k=100))
+
+
+@pytest.mark.db
+def test_unreadable_chunks_change_no_one_elses_scores(indexed_db):
+    """Adding restricted text full of the query's words changes nothing for a non-grantee,
+    so ranking can't be used to probe what restricted records say."""
+    query = "quarterly compensation bands review"
+    before = {u: found(indexed_db, query, u) for u in ["platform-engineer", "contractor"]}
+    parent = PARENTS["doc-0040"]  # restricted to the payments team
+    with indexed_db.begin_nested() as nested:
+        indexed_db.add(
+            Chunk(
+                id="doc-0040#9",
+                record_type=RecordType.DOC,
+                record_id="doc-0040",
+                source_id="doc://doc-0040",
+                title=parent.title,
+                text="compensation bands " * 20 + "quarterly review",
+                created_at=parent.updated_at,
+                owner_team_id=parent.owner_team_id,
+                visibility=parent.visibility,
+            )
+        )
+        indexed_db.flush()
+        index_terms(indexed_db)
+        after = {u: found(indexed_db, query, u) for u in ["platform-engineer", "contractor"]}
+        grantee = ids(found(indexed_db, query, "payments-engineer"))
+        nested.rollback()
+    index_terms(indexed_db)  # the rollback dropped the rebuilt postings; restore them
+
+    assert after == before
+    assert grantee[0] == "doc-0040#9"  # the grantee does see it, so the test can tell
+
+
+@pytest.mark.db
+def test_queries_without_terms_return_nothing(indexed_db):
+    assert found(indexed_db, "", "payments-engineer") == []
+    assert found(indexed_db, "the of and", "payments-engineer") == []
+    assert found(indexed_db, "zzzqqq xxyyzz", "payments-engineer") == []  # in no chunk
+
+
+@pytest.mark.db
+def test_results_are_stable(indexed_db):
+    assert found(indexed_db, "deploy rollback", "eng-manager") == found(
+        indexed_db, "deploy rollback", "eng-manager"
+    )
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("top_k", [0, 101])
+def test_top_k_is_bounded(indexed_db, top_k):
+    with pytest.raises(ValueError):
+        found(indexed_db, "pool", "payments-engineer", top_k=top_k)

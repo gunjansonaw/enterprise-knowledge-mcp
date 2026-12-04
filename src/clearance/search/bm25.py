@@ -26,11 +26,13 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from sqlalchemy import delete, insert, select
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session
 
 from clearance.knowledge.models import Chunk, ChunkTerm
+from clearance.search.access import Caller, can_read
 
+MAX_TOP_K = 100
 MAX_TERM_LENGTH = 128  # chunk_terms.term is VARCHAR(128)
 
 STOPWORDS = frozenset(
@@ -123,3 +125,44 @@ def index_terms(session: Session) -> int:
     if rows:
         session.execute(insert(ChunkTerm), rows)
     return len(rows)
+
+
+def search(
+    session: Session,
+    query: str,
+    caller: Caller,
+    top_k: int = 10,
+    params: BM25Params | None = None,
+) -> list[tuple[str, float]]:
+    """Return (chunk_id, BM25 score) pairs the caller may read, best first.
+
+    Both queries below read only chunks that pass `can_read`, so the corpus statistics and
+    the candidates are the caller's own. Ties break on chunk ID, so results are stable.
+    """
+    if not 1 <= top_k <= MAX_TOP_K:
+        raise ValueError(f"top_k must be between 1 and {MAX_TOP_K}")
+    terms = sorted(set(tokenize(query)))
+    if not terms:
+        return []
+
+    readable = (
+        select(Chunk.id, Chunk.token_count)
+        .where(Chunk.token_count.is_not(None), can_read(caller, Chunk))
+        .subquery("readable")
+    )
+    n_docs, avg_length = session.execute(
+        select(func.count(), func.avg(readable.c.token_count))
+    ).one()
+    rows = session.execute(
+        select(ChunkTerm.chunk_id, ChunkTerm.term, ChunkTerm.tf, readable.c.token_count)
+        .join(readable, readable.c.id == ChunkTerm.chunk_id)
+        .where(ChunkTerm.term.in_(terms))
+        .order_by(ChunkTerm.chunk_id, ChunkTerm.term)
+    )
+    postings = [Posting(chunk_id, term, tf, length) for chunk_id, term, tf, length in rows]
+    if not postings:
+        return []
+
+    scores = score(postings, n_docs, float(avg_length), params or BM25Params())
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+    return ranked[:top_k]
